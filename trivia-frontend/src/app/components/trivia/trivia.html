@@ -1,0 +1,45 @@
+@if (loading) {
+  <div>Loading questions...</div>
+}
+
+@if (!loading && questions.length > 0) {
+  @if (results.length == 0) {
+    <form (ngSubmit)="submitAnswers()">
+      @for (question of questions; track question.id; let i = $index) {
+        <div class="question-block">
+          <p><strong>{{ i + 1 }}. {{ question.text }}</strong></p>
+
+          @for (answer of question.answers; track answer) {
+            <label>
+              <input
+                type="radio"
+                [name]="question.id"
+                [value]="answer"
+                [(ngModel)]="answers[question.id]"
+                required
+                [ngModelOptions]="{ standalone: true }"
+              />
+              {{ answer }}
+            </label>
+          }
+        </div>
+      }
+
+      <button type="submit" [disabled]="submitting">Submit Answers</button>
+    </form>
+  } @else {
+    <h2>Result</h2>
+    @for (result of results; track $index) {
+      <p>For the question: <strong>{{result.question}}</strong><br>
+        You answered: <strong>{{result.selectedAnswer}}</strong></p>
+      @if (result.correctFlag) {
+          <p>That answer is <strong>correct!</strong></p>
+          <hr width="25%" color="green" align="left"/>
+      } @else {
+          <p>that answer is <strong>incorrect!</strong></p>
+          <hr width="25%" color="red" align="left"/>
+      }
+    }
+    <button (click)="retry()">Retry</button>
+  }
+}
